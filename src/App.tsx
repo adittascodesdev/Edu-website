@@ -1,274 +1,458 @@
 
+import { useState } from 'react'
 import {
-  BookOpen,
-  GraduationCap,
-  Trophy,
-  ArrowRight,
-  Play,
-  Menu,
-  Search,
-  Sparkles,
-  Atom,
-  Calculator,
-  FlaskConical,
-  Globe,
-  Star
+  GraduationCap, BookOpen, Atom, Calculator,
+  FlaskConical, Globe, ArrowRight, Play,
+  Sparkles, Trophy, Menu, X, Search,
+  ChevronRight, Clock, Target, Layers,
+  Sun, Moon, Palette, CheckCircle2,
+  Brain, ChartNoAxesCombined
 } from 'lucide-react'
+
+type Theme = 'light' | 'dark' | 'purple' | 'emerald'
+
+const classes = [6, 7, 8, 9, 10]
 
 const subjects = [
   { name: 'Mathematics', bn: 'গণিত', icon: Calculator, color: 'blue' },
   { name: 'Physics', bn: 'পদার্থবিজ্ঞান', icon: Atom, color: 'purple' },
   { name: 'Chemistry', bn: 'রসায়ন', icon: FlaskConical, color: 'orange' },
-  { name: 'English', bn: 'ইংরেজি', icon: Globe, color: 'green' }
+  { name: 'Biology', bn: 'জীববিজ্ঞান', icon: Brain, color: 'green' },
+  { name: 'English', bn: 'ইংরেজি', icon: Globe, color: 'pink' },
+  { name: 'General Science', bn: 'সাধারণ বিজ্ঞান', icon: Sparkles, color: 'cyan' }
 ]
 
-const classes = [6, 7, 8, 9, 10]
+const features = [
+  {
+    icon: Play,
+    title: 'Video Lessons',
+    bn: 'অভিজ্ঞ শিক্ষকদের ভিডিও ক্লাস'
+  },
+  {
+    icon: Target,
+    title: 'Online Quiz',
+    bn: 'নিজেকে যাচাই করো নিয়মিত'
+  },
+  {
+    icon: Layers,
+    title: 'Question Bank',
+    bn: 'অধ্যায়ভিত্তিক প্রশ্ন অনুশীলন'
+  }
+]
+
+const themes: { id: Theme; label: string; color: string }[] = [
+  { id: 'light', label: 'Light', color: '#3978ed' },
+  { id: 'dark', label: 'Dark', color: '#263653' },
+  { id: 'purple', label: 'Purple', color: '#9565df' },
+  { id: 'emerald', label: 'Emerald', color: '#159d75' }
+]
 
 function App() {
+  const [theme, setTheme] = useState<Theme>('light')
+  const [mobileMenu, setMobileMenu] = useState(false)
+  const [selectedClass, setSelectedClass] = useState(10)
+  const [search, setSearch] = useState('')
+
+  const filteredSubjects = subjects.filter(subject =>
+    `${subject.name} ${subject.bn}`
+      .toLowerCase()
+      .includes(search.toLowerCase())
+  )
+
+  const closeMenu = () => setMobileMenu(false)
+
   return (
-    <div className="min-h-screen text-slate-800">
+    <div className={`app theme-${theme}`}>
 
-      {/* Navbar */}
-      <header className="sticky top-0 z-50 border-b border-white/60 bg-white/80 backdrop-blur-xl">
-        <nav className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4">
+      {/* Navigation */}
+      <header className="navbar">
+        <div className="nav-inner">
 
-          <a href="#" className="flex items-center gap-2">
-            <div className="rounded-xl bg-blue-600 p-2 text-white">
-              <GraduationCap size={25} />
-            </div>
-            <span className="text-2xl font-extrabold tracking-tight">
-              Edu<span className="text-blue-600">Nova</span>
+          <a href="#" className="brand">
+            <span className="brand-icon">
+              <GraduationCap size={27} />
+            </span>
+            <span>
+              Edu<span className="brand-accent">Nova</span>
+              <small>LEARN WITHOUT LIMITS</small>
             </span>
           </a>
 
-          <div className="hidden items-center gap-8 font-semibold md:flex">
-            <a href="#" className="text-blue-600">Home</a>
-            <a href="#classes" className="hover:text-blue-600">Classes</a>
-            <a href="#subjects" className="hover:text-blue-600">Subjects</a>
-            <a href="#features" className="hover:text-blue-600">Features</a>
+          <nav className={`nav-links ${mobileMenu ? 'nav-open' : ''}`}>
+            <a href="#" className="nav-active" onClick={closeMenu}>Home</a>
+            <a href="#classes" onClick={closeMenu}>Classes</a>
+            <a href="#subjects" onClick={closeMenu}>Subjects</a>
+            <a href="#features" onClick={closeMenu}>Features</a>
+          </nav>
+
+          <div className="nav-actions">
+            <div className="theme-picker">
+              {themes.map(item => (
+                <button
+                  key={item.id}
+                  className={`theme-dot ${theme === item.id ? 'theme-selected' : ''}`}
+                  style={{ '--dot-color': item.color } as React.CSSProperties}
+                  onClick={() => setTheme(item.id)}
+                  title={`${item.label} Theme`}
+                  aria-label={`${item.label} Theme`}
+                />
+              ))}
+            </div>
+
+            <a href="#classes" className="nav-login">
+              Sign In
+            </a>
+
+            <a href="#classes" className="nav-cta">
+              Get Started <ArrowRight size={16} />
+            </a>
           </div>
 
-          <div className="hidden items-center gap-3 sm:flex">
-            <button className="rounded-xl px-4 py-2 font-semibold hover:bg-blue-50">
-              Login
-            </button>
-            <button className="rounded-xl bg-blue-600 px-5 py-2.5 font-semibold text-white shadow-lg shadow-blue-200 hover:bg-blue-700">
-              Get Started
-            </button>
-          </div>
-
-          <button className="rounded-xl border bg-white p-2 md:hidden">
-            <Menu />
+          <button
+            className="mobile-toggle"
+            onClick={() => setMobileMenu(!mobileMenu)}
+            aria-label="Toggle navigation"
+          >
+            {mobileMenu ? <X /> : <Menu />}
           </button>
-        </nav>
+
+        </div>
       </header>
 
-      {/* Hero */}
       <main>
-        <section className="mx-auto grid max-w-7xl items-center gap-12 px-5 py-20 md:grid-cols-2 md:py-28">
 
-          <div>
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-700">
-              <Sparkles size={16} />
-              Smart Learning Platform
-            </div>
+        {/* Hero */}
+        <section className="hero-section">
+          <div className="hero-glow glow-one" />
+          <div className="hero-glow glow-two" />
 
-            <h1 className="text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
-              শেখার নতুন
-              <span className="block text-blue-600">
-                জগতে স্বাগতম!
-              </span>
-            </h1>
+          <div className="hero-container">
 
-            <p className="mt-6 max-w-lg text-lg leading-8 text-slate-600">
-              Class 6 থেকে Class 10 পর্যন্ত তোমার পড়াশোনাকে
-              আরও সহজ, আনন্দদায়ক ও কার্যকর করতে EduNova
-              রয়েছে তোমার পাশে।
-            </p>
+            <div className="hero-content">
 
-            <div className="mt-8 flex flex-wrap gap-4">
-              <a href="#classes" className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-4 font-bold text-white shadow-xl shadow-blue-200 transition hover:-translate-y-1 hover:bg-blue-700">
-                Explore Classes <ArrowRight size={19} />
-              </a>
-
-              <a href="#features" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-4 font-bold transition hover:bg-slate-50">
-                <Play size={18} /> Explore More
-              </a>
-            </div>
-
-            <div className="mt-10 flex items-center gap-5">
-              <div className="flex -space-x-3">
-                <div className="h-10 w-10 rounded-full border-2 border-white bg-blue-200" />
-                <div className="h-10 w-10 rounded-full border-2 border-white bg-purple-200" />
-                <div className="h-10 w-10 rounded-full border-2 border-white bg-orange-200" />
+              <div className="hero-badge">
+                <Sparkles size={15} />
+                THE FUTURE OF LEARNING
+                <span className="badge-dot" />
               </div>
-              <div>
-                <div className="flex items-center gap-1 text-amber-500">
-                  <Star size={15} fill="currentColor" />
-                  <Star size={15} fill="currentColor" />
-                  <Star size={15} fill="currentColor" />
-                  <Star size={15} fill="currentColor" />
-                  <Star size={15} fill="currentColor" />
+
+              <h1>
+                তোমার শেখার
+                <br />
+                নতুন <span className="gradient-text">গন্তব্য।</span>
+              </h1>
+
+              <p className="hero-description">
+                পড়াশোনাকে আরও সহজ, স্মার্ট এবং আনন্দদায়ক
+                করতে EduNova রয়েছে তোমার পাশে।
+                Class 6 থেকে Class 10 পর্যন্ত সবকিছু এক জায়গায়।
+              </p>
+
+              <div className="hero-buttons">
+                <a href="#classes" className="primary-button">
+                  Start Learning <ArrowRight size={19} />
+                </a>
+
+                <a href="#features" className="secondary-button">
+                  <span className="play-circle">
+                    <Play size={15} fill="currentColor" />
+                  </span>
+                  Explore Platform
+                </a>
+              </div>
+
+              <div className="hero-trust">
+                <div className="trust-icon">
+                  <CheckCircle2 size={19} />
                 </div>
-                <p className="text-sm text-slate-500">
-                  Your journey starts here
-                </p>
+                <div>
+                  <strong>Learn at your own pace</strong>
+                  <span>একটি স্মার্ট শেখার অভিজ্ঞতা</span>
+                </div>
               </div>
+
+            </div>
+
+            {/* Dashboard Preview */}
+            <div className="hero-visual">
+
+              <div className="floating-tag tag-top">
+                <span className="floating-icon purple-icon">
+                  <Trophy size={18} />
+                </span>
+                <span>
+                  <strong>Keep Learning!</strong>
+                  <small>Every day counts</small>
+                </span>
+              </div>
+
+              <div className="dashboard-preview">
+
+                <div className="preview-header">
+                  <div>
+                    <span className="preview-label">YOUR LEARNING SPACE</span>
+                    <h3>Welcome to EduNova</h3>
+                  </div>
+                  <div className="preview-avatar">
+                    <GraduationCap size={23} />
+                  </div>
+                </div>
+
+                <div className="preview-feature">
+                  <div className="preview-feature-top">
+                    <span className="preview-chip">
+                      <Sparkles size={12} /> LEARN SMARTER
+                    </span>
+                    <BookOpen size={23} />
+                  </div>
+
+                  <h3>Unlock Your Potential.</h3>
+                  <p>Discover. Learn. Achieve.</p>
+
+                  <div className="preview-progress">
+                    <span />
+                  </div>
+                  <small>Explore your learning journey</small>
+                </div>
+
+                <div className="preview-stats">
+                  <div className="preview-stat">
+                    <span className="stat-icon blue-stat">
+                      <BookOpen size={19} />
+                    </span>
+                    <strong>05</strong>
+                    <small>Classes</small>
+                  </div>
+
+                  <div className="preview-stat">
+                    <span className="stat-icon purple-stat">
+                      <Target size={19} />
+                    </span>
+                    <strong>MCQ</strong>
+                    <small>Quiz Practice</small>
+                  </div>
+
+                  <div className="preview-stat">
+                    <span className="stat-icon orange-stat">
+                      <ChartNoAxesCombined size={19} />
+                    </span>
+                    <strong>Track</strong>
+                    <small>Your Progress</small>
+                  </div>
+                </div>
+
+                <div className="preview-footer">
+                  <span className="online-indicator" />
+                  Your journey starts here
+                  <Sparkles size={15} />
+                </div>
+
+              </div>
+
+              <div className="floating-tag tag-bottom">
+                <span className="floating-icon green-icon">
+                  <CheckCircle2 size={19} />
+                </span>
+                <span>
+                  <strong>Smart Learning</strong>
+                  <small>Made for students</small>
+                </span>
+              </div>
+
             </div>
           </div>
 
-          {/* Hero Illustration */}
-          <div className="relative">
-            <div className="absolute inset-5 rounded-full bg-blue-200/50 blur-3xl" />
-
-            <div className="relative rounded-[2rem] border border-white bg-white/60 p-7 shadow-2xl shadow-blue-100 backdrop-blur-xl sm:p-10">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-semibold text-slate-500">
-                    Your Learning Space
-                  </p>
-                  <h2 className="mt-1 text-2xl font-extrabold">
-                    Keep Growing!
-                  </h2>
-                </div>
-                <div className="rounded-2xl bg-blue-100 p-3 text-blue-600">
-                  <BookOpen size={27} />
-                </div>
-              </div>
-
-              <div className="my-8 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 p-7 text-white">
-                <Sparkles size={30} />
-                <h3 className="mt-5 text-2xl font-bold">
-                  Learn Without Limits
-                </h3>
-                <p className="mt-2 text-sm text-blue-100">
-                  Discover. Practice. Achieve.
-                </p>
-                <div className="mt-6 h-2 overflow-hidden rounded-full bg-white/20">
-                  <div className="h-full w-3/4 rounded-full bg-white" />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div className="rounded-2xl bg-purple-50 p-5">
-                  <BookOpen className="text-purple-600" />
-                  <h3 className="mt-3 text-2xl font-extrabold">05</h3>
-                  <p className="text-sm text-slate-500">Classes</p>
-                </div>
-                <div className="rounded-2xl bg-orange-50 p-5">
-                  <Trophy className="text-orange-600" />
-                  <h3 className="mt-3 text-2xl font-extrabold">Quiz</h3>
-                  <p className="text-sm text-slate-500">Practice daily</p>
-                </div>
-              </div>
+          {/* Hero Bottom Stats */}
+          <div className="hero-bottom">
+            <div className="hero-bottom-item">
+              <BookOpen size={21} />
+              <span><strong>05</strong> Classes</span>
+            </div>
+            <div className="hero-bottom-item">
+              <GraduationCap size={21} />
+              <span><strong>06+</strong> Subjects</span>
+            </div>
+            <div className="hero-bottom-item">
+              <Target size={21} />
+              <span><strong>MCQ</strong> Practice</span>
+            </div>
+            <div className="hero-bottom-item">
+              <Trophy size={21} />
+              <span><strong>Smart</strong> Learning</span>
             </div>
           </div>
 
         </section>
 
         {/* Classes */}
-        <section id="classes" className="bg-white/70 px-5 py-20">
-          <div className="mx-auto max-w-7xl">
-            <div className="mb-10 text-center">
-              <span className="font-bold text-blue-600">OUR CLASSES</span>
-              <h2 className="mt-3 text-3xl font-extrabold sm:text-4xl">
-                Choose Your Class
-              </h2>
-              <p className="mt-3 text-slate-500">
-                নিজের শ্রেণি নির্বাচন করে শেখা শুরু করো।
-              </p>
+        <section className="section classes-section" id="classes">
+          <div className="section-container">
+
+            <div className="section-heading">
+              <div>
+                <span className="section-eyebrow">FIND YOUR CLASS</span>
+                <h2>Choose Your <span>Class.</span></h2>
+                <p>তোমার শ্রেণি নির্বাচন করে শেখা শুরু করো।</p>
+              </div>
+              <span className="section-count">01 / CLASSES</span>
             </div>
 
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-5">
-              {classes.map((item) => (
-                <button key={item} className="group rounded-3xl border border-slate-100 bg-white p-7 text-center shadow-sm transition hover:-translate-y-2 hover:border-blue-200 hover:shadow-xl">
-                  <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 text-2xl font-extrabold text-blue-600 transition group-hover:bg-blue-600 group-hover:text-white">
-                    {item}
-                  </div>
-                  <h3 className="mt-4 text-lg font-bold">
-                    Class {item}
-                  </h3>
-                  <p className="mt-1 text-sm text-slate-500">
-                    Explore Learning
-                  </p>
+            <div className="class-grid">
+              {classes.map(item => (
+                <button
+                  key={item}
+                  className={`class-card ${selectedClass === item ? 'class-active' : ''}`}
+                  onClick={() => setSelectedClass(item)}
+                >
+                  <span className="class-number">
+                    {String(item).padStart(2, '0')}
+                  </span>
+                  <span className="class-info">
+                    <strong>Class {item}</strong>
+                    <small>Explore subjects</small>
+                  </span>
+                  <ChevronRight size={19} className="class-arrow" />
                 </button>
               ))}
             </div>
+
+            <div className="class-selection">
+              <CheckCircle2 size={17} />
+              Selected: <strong>Class {selectedClass}</strong>
+              <span>Subject Explorer নিচে দেখো</span>
+            </div>
+
           </div>
         </section>
 
         {/* Subjects */}
-        <section id="subjects" className="mx-auto max-w-7xl px-5 py-20">
-          <div className="mb-10">
-            <span className="font-bold text-blue-600">SUBJECTS</span>
-            <h2 className="mt-3 text-3xl font-extrabold">
-              Explore Your Subjects
-            </h2>
-            <p className="mt-3 text-slate-500">
-              প্রতিটি বিষয়ে দক্ষতা অর্জন করো।
-            </p>
-          </div>
+        <section className="section subjects-section" id="subjects">
+          <div className="section-container">
 
-          <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
-            {subjects.map((subject) => {
-              const Icon = subject.icon
+            <div className="section-heading">
+              <div>
+                <span className="section-eyebrow">EXPLORE KNOWLEDGE</span>
+                <h2>Explore Your <span>Subjects.</span></h2>
+                <p>প্রতিটি বিষয়ে নিজের দক্ষতা গড়ে তোলো।</p>
+              </div>
 
-              return (
-                <div key={subject.name} className="rounded-3xl border border-white bg-white/70 p-6 shadow-lg shadow-slate-100 backdrop-blur-xl transition hover:-translate-y-2">
-                  <div className="mb-5 inline-flex rounded-2xl bg-blue-50 p-4 text-blue-600">
-                    <Icon size={27} />
-                  </div>
-                  <h3 className="text-lg font-bold">{subject.name}</h3>
-                  <p className="mt-1 text-sm text-slate-500">
-                    {subject.bn}
-                  </p>
-                </div>
-              )
-            })}
+              <div className="subject-search">
+                <Search size={18} />
+                <input
+                  type="search"
+                  placeholder="Search subjects..."
+                  value={search}
+                  onChange={e => setSearch(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className="subject-grid">
+              {filteredSubjects.map(subject => {
+                const Icon = subject.icon
+
+                return (
+                  <button className="subject-card" key={subject.name}>
+                    <span className={`subject-icon ${subject.color}`}>
+                      <Icon size={25} />
+                    </span>
+                    <span className="subject-details">
+                      <strong>{subject.name}</strong>
+                      <small>{subject.bn}</small>
+                    </span>
+                    <ArrowRight size={18} className="subject-arrow" />
+                  </button>
+                )
+              })}
+            </div>
+
+            {filteredSubjects.length === 0 && (
+              <p className="empty-search">কোনো Subject পাওয়া যায়নি।</p>
+            )}
+
           </div>
         </section>
 
         {/* Features */}
-        <section id="features" className="bg-blue-950 px-5 py-20 text-white">
-          <div className="mx-auto max-w-7xl text-center">
-            <Sparkles className="mx-auto text-blue-300" size={32} />
-            <h2 className="mt-5 text-3xl font-extrabold sm:text-4xl">
-              Everything You Need to Learn
-            </h2>
-            <p className="mx-auto mt-4 max-w-xl text-blue-200">
-              এক জায়গায় প্রয়োজনীয় Learning Resources,
-              Online Quiz এবং Question Bank।
-            </p>
+        <section className="section features-section" id="features">
+          <div className="section-container">
 
-            <div className="mt-10 grid gap-5 sm:grid-cols-3">
-              {[
-                ['Video Classes', 'শিক্ষামূলক ভিডিও ক্লাস'],
-                ['Online Quiz', 'নিজেকে যাচাই করার সুযোগ'],
-                ['Question Bank', 'প্রচুর অনুশীলন প্রশ্ন']
-              ].map(([title, desc]) => (
-                <div key={title} className="rounded-3xl border border-white/10 bg-white/5 p-7 backdrop-blur-lg">
-                  <BookOpen className="mx-auto text-blue-300" size={30} />
-                  <h3 className="mt-5 text-xl font-bold">{title}</h3>
-                  <p className="mt-2 text-sm text-blue-200">{desc}</p>
-                </div>
-              ))}
+            <div className="features-heading">
+              <span className="section-eyebrow">WHY EDUNOVA</span>
+              <h2>Everything You Need to <span>Grow.</span></h2>
+              <p>
+                পড়াশোনার প্রয়োজনীয় সবকিছু একটি প্ল্যাটফর্মে।
+              </p>
             </div>
+
+            <div className="feature-grid">
+              {features.map((feature, index) => {
+                const Icon = feature.icon
+
+                return (
+                  <div className="feature-card" key={feature.title}>
+                    <span className="feature-number">
+                      0{index + 1}
+                    </span>
+                    <span className="feature-icon">
+                      <Icon size={27} />
+                    </span>
+                    <h3>{feature.title}</h3>
+                    <p>{feature.bn}</p>
+                    <ArrowRight size={19} className="feature-arrow" />
+                  </div>
+                )
+              })}
+            </div>
+
+          </div>
+        </section>
+
+        {/* CTA */}
+        <section className="cta-section">
+          <div className="cta-inner">
+            <div className="cta-decoration">
+              <Sparkles size={35} />
+            </div>
+            <span className="section-eyebrow">YOUR FUTURE STARTS HERE</span>
+            <h2>Ready to Start Your <span>Journey?</span></h2>
+            <p>আজ থেকেই নিজের শেখার যাত্রা শুরু করো।</p>
+            <a href="#classes" className="primary-button cta-button">
+              Explore Classes <ArrowRight size={19} />
+            </a>
           </div>
         </section>
 
       </main>
 
       {/* Footer */}
-      <footer className="bg-slate-950 px-5 py-10 text-center text-slate-400">
-        <h2 className="text-2xl font-extrabold text-white">
-          Edu<span className="text-blue-500">Nova</span>
-        </h2>
-        <p className="mt-3 text-sm">
-          Learn Today. Lead Tomorrow.
-        </p>
-        <p className="mt-6 text-xs">
-          © 2026 EduNova. All rights reserved.
-        </p>
+      <footer className="footer">
+        <div className="footer-inner">
+
+          <div className="footer-brand">
+            <a href="#" className="brand">
+              <span className="brand-icon">
+                <GraduationCap size={26} />
+              </span>
+              <span>
+                Edu<span className="brand-accent">Nova</span>
+                <small>LEARN WITHOUT LIMITS</small>
+              </span>
+            </a>
+            <p>Learn Today. Lead Tomorrow.</p>
+          </div>
+
+          <div className="footer-links">
+            <a href="#classes">Classes</a>
+            <a href="#subjects">Subjects</a>
+            <a href="#features">Features</a>
+          </div>
+
+          <div className="footer-copy">
+            © 2026 EduNova. All rights reserved.
+          </div>
+
+        </div>
       </footer>
 
     </div>
